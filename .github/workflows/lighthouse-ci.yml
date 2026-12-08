@@ -3,10 +3,10 @@ name: Shopify Lighthouse CI
 on:
   push:
     branches:
-      - submit2e
+      - velmora1
   pull_request:
     branches:
-      - submit2e
+      - velmora1
 
 concurrency:
   group: lighthouse-${{ github.ref }}
@@ -24,18 +24,10 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Shopify CLI
-        run: npm install -g @shopify/cli @shopify/theme
-
-      - name: Push theme
-        run: shopify theme push --theme=156530344114 --path=. --store=suvara-beauty.myshopify.com --allow-live --force
-        env:
-          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_THEME_TOKEN }}
-
       - name: Authenticate with storefront password
         id: auth
         run: |
-          curl -c cookies.txt -b cookies.txt -L -s -o response.html -X POST "https://suvara-beauty.myshopify.com/password" \
+          curl -c cookies.txt -b cookies.txt -L -s -o response.html -X POST "https://suvara-qcybwdxl.myshopify.com/password" \
             --data-urlencode "form_type=storefront_password" \
             --data-urlencode "utf8=✓" \
             --data-urlencode "password=${{ secrets.STORE_PASSWORD }}"
@@ -48,7 +40,7 @@ jobs:
           {
             "ci": {
               "collect": {
-                "url": ["https://suvara-beauty.myshopify.com/"],
+                "url": ["https://suvara-qcybwdxl.myshopify.com/"],
                 "settings": {
                   "extraHeaders": "{\"Cookie\": \"${{ steps.auth.outputs.cookie }}\"}"
                 }
