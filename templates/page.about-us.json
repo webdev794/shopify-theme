@@ -32,8 +32,8 @@
       ],
       "name": "t:sections.hero.presets.name",
       "settings": {
-        "image": "shopify://shop_images/ChatGPT_Image_Aug_11_2026_05_45_38_PM.png",
-        "image_mobile": "shopify://shop_images/ChatGPT_Image_Aug_11_2026_05_45_38_PM.png",
+        "image": "",
+        "image_mobile": "",
         "height": "medium",
         "full_width": true,
         "content_position": "middle-center",
@@ -104,8 +104,8 @@
       "type": "custom-liquid",
       "name": "t:sections.custom_liquid.presets.name",
       "settings": {
-        "title": "Welcome to Suvara — Beauty Redefined.",
-        "custom_code": "<p style=\"font-family: 'Georgia', serif; font-size: 1.4rem; line-height: 1.8; color: #3e2c2c; background: linear-gradient(135deg, #fdf6f0 0%, #f9ece4 100%); padding: 2.4rem 2.8rem; border-radius: 32px; border-left: 8px solid #d4a89b; box-shadow: 0 12px 30px rgba(0,0,0,0.06); text-align: center; max-width: 900px; margin: 2rem auto; letter-spacing: 0.02em; word-spacing: 0.05em;\">✨ At Suvara, we believe beauty is not about changing who you are — it is about celebrating what makes you uniquely you. Our collection is thoughtfully created for everyday beauty rituals, bringing together products that feel good, look beautiful, and fit naturally into your routine. 🌸</p>",
+        "title": "Welcome — Beauty Redefined.",
+        "custom_code": "<p style=\"font-family: 'Georgia', serif; font-size: 1.4rem; line-height: 1.8; color: #3e2c2c; background: linear-gradient(135deg, #fdf6f0 0%, #f9ece4 100%); padding: 2.4rem 2.8rem; border-radius: 32px; border-left: 8px solid #d4a89b; box-shadow: 0 12px 30px rgba(0,0,0,0.06); text-align: center; max-width: 900px; margin: 2rem auto; letter-spacing: 0.02em; word-spacing: 0.05em;\">✨ We believe beauty is not about changing who you are — it is about celebrating what makes you uniquely you. Our collection is thoughtfully created for everyday beauty rituals, bringing together products that feel good, look beautiful, and fit naturally into your routine. 🌸</p>",
         "layout": "contained",
         "alignment": "left",
         "padding_top": 40,
@@ -138,36 +138,36 @@
         "slide_aUCDt7": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/quality.png",
+            "image": "",
             "caption": "Best",
             "heading": "Quality Matters",
             "text": "<p>We believe great beauty starts with products you can feel confident bringing into your routine. We focus on quality, thoughtful details, and products selected with care.</p><h3></h3>",
             "button_label": "Shop now",
-            "button_link": "shopify://collections",
+            "button_link": "",
             "button_style": "primary"
           }
         },
         "slide_MAz94L": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/simple_beauty.png",
+            "image": "",
             "caption": "Beauty",
             "heading": "Should Be Simple",
             "text": "<p>Less complication, more enjoyment. Our collections are designed to make discovering and enjoying beauty feel easy.</p>",
             "button_label": "Shop now",
-            "button_link": "shopify://collections/all",
+            "button_link": "",
             "button_style": "primary"
           }
         },
         "slide_8PJVC3": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/believe.png",
+            "image": "",
             "caption": "Self-Care",
             "heading": "Is for Everyone",
-            "text": "<p>Beauty is personal. There is no single definition of it, and there is no right way to enjoy it. Suvara is here to make your routine yours.</p>",
+            "text": "<p>Beauty is personal. There is no single definition of it, and there is no right way to enjoy it. We are here to make your routine yours.</p>",
             "button_label": "Shop now",
-            "button_link": "shopify://collections",
+            "button_link": "",
             "button_style": "primary"
           }
         }
@@ -199,7 +199,7 @@
         "media_YDHhkm": {
           "type": "media",
           "settings": {
-            "image": "shopify://shop_images/applying-eyeshadow.jpg",
+            "image": "",
             "caption_heading": "Team Leader",
             "caption_text": "",
             "link": "",
@@ -210,7 +210,7 @@
         "media_a4UBkJ": {
           "type": "media",
           "settings": {
-            "image": "shopify://shop_images/person-looks-forward-with-the-shadow-of-a-leaf-on.jpg",
+            "image": "",
             "caption_heading": "Sales Lead",
             "caption_text": "",
             "link": "",
@@ -221,7 +221,7 @@
         "media_4W6HHd": {
           "type": "media",
           "settings": {
-            "image": "shopify://shop_images/brushing-on-red-lipsick_1.jpg",
+            "image": "",
             "caption_heading": "Designer",
             "caption_text": "",
             "link": "",
@@ -232,7 +232,7 @@
         "media_qpidgc": {
           "type": "media",
           "settings": {
-            "image": "shopify://shop_images/slider2.png",
+            "image": "",
             "caption_heading": "Admin",
             "caption_text": "",
             "link": "",
@@ -243,7 +243,7 @@
         "media_4XLAiF": {
           "type": "media",
           "settings": {
-            "image": "shopify://shop_images/ChatGPT_Image_Aug_11_2026_04_19_38_PM.png",
+            "image": "",
             "caption_heading": "Advertizer",
             "caption_text": "",
             "link": "",
@@ -254,7 +254,7 @@
         "media_qDahhV": {
           "type": "media",
           "settings": {
-            "image": "shopify://shop_images/face3.png",
+            "image": "",
             "caption_heading": "Salesman",
             "caption_text": "",
             "link": "",
@@ -300,7 +300,7 @@
         "post_nTiYjM": {
           "type": "post",
           "settings": {
-            "image": "shopify://shop_images/brushes-blossoms_1_1.jpg",
+            "image": "",
             "platform": "instagram",
             "username": "",
             "caption": "Beautiful mackup brush",
@@ -312,7 +312,7 @@
         "post_yxGCMA": {
           "type": "post",
           "settings": {
-            "image": "shopify://shop_images/brushing-on-red-lipsick_1.jpg",
+            "image": "",
             "platform": "instagram",
             "username": "",
             "caption": "Red lip gloss ✨",
@@ -324,7 +324,7 @@
         "post_L8fnQT": {
           "type": "post",
           "settings": {
-            "image": "shopify://shop_images/person-looks-forward-with-the-shadow-of-a-leaf-on.jpg",
+            "image": "",
             "platform": "instagram",
             "username": "",
             "caption": "Behind the scenes 🎬",
@@ -336,7 +336,7 @@
         "post_7YA9Jg": {
           "type": "post",
           "settings": {
-            "image": "shopify://shop_images/applying-eyeshadow.jpg",
+            "image": "",
             "platform": "instagram",
             "username": "",
             "caption": "Customer favorites 💕",
@@ -368,7 +368,7 @@
       "name": "t:sections.media_with_text_overlay.presets.name",
       "settings": {
         "media_type": "image",
-        "image": "shopify://shop_images/blog2.png",
+        "image": "",
         "video_url": "",
         "section_height": 400,
         "preheading": "",
