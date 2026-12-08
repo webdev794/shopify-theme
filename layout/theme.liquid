@@ -104,7 +104,7 @@
       endif
     %}
     {% if font_query_parts != blank %}
-      {% # theme-check-disable RemoteAsset %}
+      {% # theme-check-disable RemoteAsset, AssetPreload %}
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       {% comment %}
@@ -114,7 +114,7 @@
       {% endcomment %}
       <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?{{ font_query_parts }}&display=swap" onload="this.onload=null;this.rel='stylesheet'">
       <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?{{ font_query_parts }}&display=swap"></noscript>
-      {% # theme-check-enable RemoteAsset %}
+      {% # theme-check-enable RemoteAsset, AssetPreload %}
     {% endif %}
 
     {% # Load critical CSS (includes minimal-header + slideshow FOUC safety net) %}
