@@ -74,8 +74,7 @@ jobs:
           echo "Live Lighthouse report(s):"
           cat .lighthouseci/links.json 2>/dev/null || echo "No links.json found"
           if [ -f .lighthouseci/links.json ]; then
-            echo "::notice title=Lighthouse report::$(tr -d '
-' < .lighthouseci/links.json)"
+            echo "::notice title=Lighthouse report::$(jq -c . .lighthouseci/links.json)"
           fi
 
       - name: Print Lighthouse scores
