@@ -29,7 +29,7 @@ jobs:
         run: npm install -g @shopify/cli @shopify/theme
 
       - name: Push theme
-        run: shopify theme push --theme=156530344114 --path=. --store=suvara-beauty.myshopify.com --allow-live --force
+        run: shopify theme push --theme=158122901682 --path=. --store=suvara-beauty.myshopify.com --allow-live --force
         env:
           SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_THEME_TOKEN }}
 
