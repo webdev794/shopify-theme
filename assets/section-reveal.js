@@ -49,14 +49,16 @@
 
     var toObserve = [];
 
-    sections.forEach(function (section) {
-      if (shouldSkip(section)) {
-        section.classList.remove('section-reveal', 'is-visible');
-        return;
-      }
+    // Read phase: decide every section's state before touching any class.
+    // Mixing the measurements with the class changes below would force the
+    // browser to lay out the whole page once per section.
+    var showNow = Array.prototype.map.call(sections, function (section) {
+      return shouldSkip(section) || isInViewport(section);
+    });
 
-      // Already on screen: leave fully visible (no flash)
-      if (isInViewport(section)) {
+    sections.forEach(function (section, i) {
+      // Skipped, or already on screen: leave fully visible (no flash)
+      if (showNow[i]) {
         section.classList.remove('section-reveal', 'is-visible');
         return;
       }

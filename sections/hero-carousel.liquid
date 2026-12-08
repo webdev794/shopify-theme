@@ -149,6 +149,14 @@
               assign fetchpriority = 'auto'
             endif
 
+            # Preload the lead image so the browser fetches it alongside the CSS.
+            # Skipped when a separate mobile image exists, since the preload
+            # would then fetch the wrong file on phones.
+            assign preload_image = false
+            if is_lead_slide and mobile_image == blank
+              assign preload_image = true
+            endif
+
             assign image_alt = image.alt
             if image_alt == blank
               assign image_alt = block.settings.heading | strip_html | strip
@@ -215,6 +223,7 @@
                       sizes: '100vw',
                       loading: loading,
                       fetchpriority: fetchpriority,
+                      preload: preload_image,
                       alt: image_alt,
                       style: focal_style
                   }}

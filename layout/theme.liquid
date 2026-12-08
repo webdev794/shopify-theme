@@ -107,7 +107,13 @@
       {% # theme-check-disable RemoteAsset %}
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{{ font_query_parts }}&display=swap">
+      {% comment %}
+        Loaded without blocking the first paint: fetched as a preload, then
+        switched to a stylesheet once it arrives. Text shows in the fallback
+        font until then (the request already uses display=swap).
+      {% endcomment %}
+      <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?{{ font_query_parts }}&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+      <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?{{ font_query_parts }}&display=swap"></noscript>
       {% # theme-check-enable RemoteAsset %}
     {% endif %}
 
