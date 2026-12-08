@@ -471,6 +471,13 @@
 
   const renderCartCount = (count) => {
     if (typeof count !== 'number') return;
+    // Minimal header: the classic badge is hidden, and the count shown to the
+    // shopper is the "(n)" next to Cart in the floating menu, which sits
+    // outside the <header> element.
+    document.querySelectorAll('[data-cart-count-overlay]').forEach((el) => {
+      el.textContent = '(' + count + ')';
+      el.hidden = count === 0;
+    });
     if (badge) {
       badge.textContent = count;
       badge.classList.toggle('hidden', count === 0);

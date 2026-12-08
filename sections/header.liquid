@@ -590,9 +590,8 @@
           {%- endif -%}
           <a href="{{ routes.cart_url }}" class="header-float-overlay__footer-link">
             {{ 'sections.header.cart' | t }}
-            {%- if cart.item_count > 0 -%}
-              <span>({{ cart.item_count }})</span>
-            {%- endif -%}
+            {%- comment -%} Always rendered so header.js can update it live after an add to cart. {%- endcomment -%}
+            <span data-cart-count-overlay{% if cart.item_count == 0 %} hidden{% endif %}>({{ cart.item_count }})</span>
           </a>
         </div>
       </div>
