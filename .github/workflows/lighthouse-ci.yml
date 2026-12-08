@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - velmora1
+  workflow_dispatch:
 
 concurrency:
   group: lighthouse-${{ github.ref }}
@@ -27,10 +28,14 @@ jobs:
       - name: Authenticate with storefront password
         id: auth
         run: |
-          curl -c cookies.txt -b cookies.txt -L -s -o response.html -X POST "https://suvara-qcybwdxl.myshopify.com/password" \
+          FINAL_URL=$(curl -c cookies.txt -b cookies.txt -L -s -o response.html -w '%{url_effective}' -X POST "https://suvara-qcybwdxl.myshopify.com/password" \
             --data-urlencode "form_type=storefront_password" \
             --data-urlencode "utf8=✓" \
-            --data-urlencode "password=${{ secrets.STORE_PASSWORD }}"
+            --data-urlencode "password=${{ secrets.STORE_PASSWORD }}")
+          if [[ "$FINAL_URL" == */password* ]]; then
+            echo "::error::Storefront login failed - the STORE_PASSWORD secret does not match this store's password. Lighthouse would only test the password page."
+            exit 1
+          fi
           COOKIE=$(awk -F'\t' 'NF==7 {printf "%s=%s; ", $6, $7}' cookies.txt)
           echo "cookie=$COOKIE" >> "$GITHUB_OUTPUT"
 
