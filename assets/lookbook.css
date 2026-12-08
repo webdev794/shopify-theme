@@ -167,20 +167,41 @@
 }
 
 /* Idle pulse to signal interactivity */
+/* Drawn as a scaling, fading disc behind the dot (transform + opacity only)
+   so the browser can run it off the main thread. Animating box-shadow
+   repainted on every frame for as long as the page was open. */
 @keyframes lookbook-pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--lookbook-dot, #ffffff) 60%, transparent);
+    transform: scale(1);
+    opacity: 1;
   }
-  70% {
-    box-shadow: 0 0 0 12px transparent;
-  }
+  70%,
   100% {
-    box-shadow: 0 0 0 0 transparent;
+    transform: scale(2.1);
+    opacity: 0;
   }
 }
 
 .lookbook__hotspot:not([open]) .lookbook__dot-inner {
+  isolation: isolate;
+}
+
+.lookbook__hotspot:not([open]) .lookbook__dot-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lookbook-dot, #ffffff) 60%, transparent);
+  pointer-events: none;
   animation: lookbook-pulse 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lookbook__hotspot:not([open]) .lookbook__dot-inner::after {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 .lookbook__dot:hover .lookbook__dot-inner,

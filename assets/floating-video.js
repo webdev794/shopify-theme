@@ -18,9 +18,12 @@
 
     var stage = section.querySelector('[data-fv-stage]');
     var video = section.querySelector('[data-fv-video]');
-    var strength = parseFloat(getComputedStyle(section).getPropertyValue('--fv-parallax')) || 0;
-    var offsetX = parseFloat(getComputedStyle(section).getPropertyValue('--fv-offset-x')) || 0;
-    var offsetY = parseFloat(getComputedStyle(section).getPropertyValue('--fv-offset-y')) || 0;
+    // These are written as inline custom properties by the section, so read
+    // them straight from the style attribute. getComputedStyle here forced a
+    // full style + layout pass of the page during load.
+    var strength = parseFloat(section.style.getPropertyValue('--fv-parallax')) || 0;
+    var offsetX = parseFloat(section.style.getPropertyValue('--fv-offset-x')) || 0;
+    var offsetY = parseFloat(section.style.getPropertyValue('--fv-offset-y')) || 0;
 
     /* ---------------- Video playback ---------------- */
     /*

@@ -906,3 +906,27 @@ h6 {
     transition: none;
   }
 }
+
+/*
+ * Skip rendering work for sections that are far from the viewport.
+ *
+ * The browser does not style, lay out or paint these sections (or run their
+ * CSS animations) until they are about to scroll into view.
+ * `contain-intrinsic-size: auto` reserves an estimated height first and then
+ * remembers the real one, so the scrollbar stays stable.
+ *
+ * Opt-in only. This also clips a section's contents to its own box and makes
+ * it the positioning parent for `position: fixed` children, so sections that
+ * pin elements to the screen (featured products, media grid, trending
+ * products) or bleed into their neighbours (floating video) are left out.
+ */
+.shopify-section.section-iwt-carousel,
+.shopify-section.section-the-edit-glow-reveal,
+.shopify-section.section-lookbook,
+.shopify-section.text-with-icons-section,
+.shopify-section.testimonials-section,
+.shopify-section.social-media-gallery-section,
+.shopify-section:has(> .blog-posts) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
