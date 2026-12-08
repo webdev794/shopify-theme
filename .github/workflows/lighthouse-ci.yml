@@ -25,10 +25,18 @@ jobs:
         with:
           node-version: 20
 
+      - name: Install Shopify CLI
+        run: npm install -g @shopify/cli @shopify/theme
+
+      - name: Push theme
+        run: shopify theme push --theme=156530344114 --path=. --store=suvara-beauty.myshopify.com --allow-live --force
+        env:
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_THEME_TOKEN }}
+
       - name: Authenticate with storefront password
         id: auth
         run: |
-          FINAL_URL=$(curl -c cookies.txt -b cookies.txt -L -s -o response.html -w '%{url_effective}' -X POST "https://suvara-qcybwdxl.myshopify.com/password" \
+          FINAL_URL=$(curl -c cookies.txt -b cookies.txt -L -s -o response.html -w '%{url_effective}' -X POST "https://suvara-beauty.myshopify.com/password" \
             --data-urlencode "form_type=storefront_password" \
             --data-urlencode "utf8=✓" \
             --data-urlencode "password=${{ secrets.STORE_PASSWORD }}")
@@ -45,7 +53,7 @@ jobs:
           {
             "ci": {
               "collect": {
-                "url": ["https://suvara-qcybwdxl.myshopify.com/"],
+                "url": ["https://suvara-beauty.myshopify.com/"],
                 "settings": {
                   "extraHeaders": "{\"Cookie\": \"${{ steps.auth.outputs.cookie }}\"}"
                 }
