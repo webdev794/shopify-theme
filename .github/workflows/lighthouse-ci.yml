@@ -89,6 +89,13 @@ jobs:
                 console.log('Best Practices:', Math.round(r.categories['best-practices'].score * 100));
                 console.log('SEO:', Math.round(r.categories.seo.score * 100));
                 const c = r.categories, a = r.audits, s = (k) => Math.round(c[k].score * 100);
+                const short = (u) => String(u).replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '').slice(-60);
+                const items = (k) => ((a[k] || {}).details || {}).items || [];
+                console.log('::notice title=Main thread::' + items('mainthread-work-breakdown').map((i) => i.groupLabel + ' ' + Math.round(i.duration) + 'ms').join(', '));
+                console.log('::notice title=Script CPU::' + items('bootup-time').slice(0, 12).map((i) => short(i.url) + ' ' + Math.round(i.total) + 'ms').join(' | '));
+                console.log('::notice title=Long tasks::' + items('long-tasks').slice(0, 14).map((i) => short(i.url) + ' ' + Math.round(i.duration) + 'ms@' + Math.round(i.startTime)).join(' | '));
+                console.log('::notice title=Blocking resources::' + items('render-blocking-resources').map((i) => short(i.url) + ' ' + Math.round(i.wastedMs) + 'ms').join(' | '));
+                console.log('::notice title=LCP element::' + JSON.stringify(items('largest-contentful-paint-element').map((i) => i.items ? i.items.map((x) => x.node ? x.node.snippet.slice(0, 160) : (x.phase + ' ' + Math.round(x.timing))) : i)).slice(0, 600));
                 console.log('::notice title=Lighthouse scores::Performance ' + s('performance') + ', Accessibility ' + s('accessibility') + ', Best Practices ' + s('best-practices') + ', SEO ' + s('seo') + ' | FCP ' + a['first-contentful-paint'].displayValue + ', LCP ' + a['largest-contentful-paint'].displayValue + ', TBT ' + a['total-blocking-time'].displayValue + ', CLS ' + a['cumulative-layout-shift'].displayValue + ', SI ' + a['speed-index'].displayValue);
               }
             "
