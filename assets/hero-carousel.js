@@ -35,9 +35,11 @@
       if (i === 0) {
         slide.setAttribute('data-active', 'true');
         slide.setAttribute('aria-hidden', 'false');
+        slide.removeAttribute('inert');
       } else {
         slide.setAttribute('data-active', 'false');
         slide.setAttribute('aria-hidden', 'true');
+        slide.setAttribute('inert', '');
       }
     });
 
@@ -73,9 +75,11 @@
       if (reducedMotion.matches) {
         leaving.setAttribute('data-active', 'false');
         leaving.setAttribute('aria-hidden', 'true');
+        leaving.setAttribute('inert', '');
         leaving.removeAttribute('data-leaving');
         entering.setAttribute('data-active', 'true');
         entering.setAttribute('aria-hidden', 'false');
+        entering.removeAttribute('inert');
         entering.removeAttribute('data-leaving');
         setCurrent(to);
         return;
@@ -94,11 +98,13 @@
       leaving.setAttribute('data-leaving', 'true');
       leaving.setAttribute('data-active', 'false');
       leaving.setAttribute('aria-hidden', 'true');
+      leaving.setAttribute('inert', '');
 
       void entering.offsetWidth; // force reflow
 
       entering.setAttribute('data-active', 'true');
       entering.setAttribute('aria-hidden', 'false');
+      entering.removeAttribute('inert');
       entering.removeAttribute('data-leaving');
 
       setCurrent(to);
@@ -275,10 +281,12 @@
       if (i === index) {
         s.setAttribute('data-active', 'true');
         s.setAttribute('aria-hidden', 'false');
+        s.removeAttribute('inert');
         s.removeAttribute('data-leaving');
       } else {
         s.setAttribute('data-active', 'false');
         s.setAttribute('aria-hidden', 'true');
+        s.setAttribute('inert', '');
         s.removeAttribute('data-leaving');
       }
     });

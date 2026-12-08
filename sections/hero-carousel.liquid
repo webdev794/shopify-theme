@@ -133,12 +133,28 @@
               assign focal_style = 'object-position: ' | append: image.presentation.focal_point
             endif
 
-            if section.index == 1 and forloop.first
+            # The first slide is the page's largest image when this section sits at
+            # the top. A decorative zero-height section (e.g. floating video) may be
+            # placed before it, so the first two positions both count as the top.
+            assign is_lead_slide = false
+            if forloop.first and section.index <= 2
+              assign is_lead_slide = true
+            endif
+
+            if is_lead_slide
               assign loading = 'eager'
               assign fetchpriority = 'high'
             else
               assign loading = 'lazy'
               assign fetchpriority = 'auto'
+            endif
+
+            assign image_alt = image.alt
+            if image_alt == blank
+              assign image_alt = block.settings.heading | strip_html | strip
+            endif
+            if image_alt == blank
+              assign image_alt = block.settings.caption | strip_html | strip
             endif
           -%}
 
@@ -150,6 +166,15 @@
             style="--hc-overlay-opacity: {{ block.settings.overlay_opacity | divided_by: 100.0 }};"
             {{ block.shopify_attributes }}
             data-hc-slide
+            data-origin="left"
+            {% if forloop.first %}
+              data-active="true"
+              aria-hidden="false"
+            {% else %}
+              data-active="false"
+              aria-hidden="true"
+              inert
+            {% endif %}
             data-slide-index="{{ block_index }}"
             {% if block.settings.is_vip_slide %}data-vip-slide{% endif %}
             {% if block.settings.schedule_start != blank %}data-schedule-start="{{ block.settings.schedule_start }}"{% endif %}
@@ -190,7 +215,7 @@
                       sizes: '100vw',
                       loading: loading,
                       fetchpriority: fetchpriority,
-                      alt: image.alt,
+                      alt: image_alt,
                       style: focal_style
                   }}
                 </picture>
@@ -208,7 +233,7 @@
                   <p class="hero-carousel__caption" style="font-size: {{ block.settings.caption_font_size }}px !important;">{{ block.settings.caption | escape }}</p>
                 {%- endif -%}
                 {%- if block.settings.heading != blank -%}
-                  {%- if forloop.first and section.index == 1 -%}
+                  {%- if is_lead_slide -%}
                     <h1 class="hero-carousel__heading hero-carousel__heading--{{ section.settings.heading_size }}" style="font-size: {{ block.settings.heading_font_size }}px !important; text-indent: 0 !important; padding: 0 !important; margin: 0 0 0.5em 0 !important;">{{- block.settings.heading -}}</h1>
                   {%- else -%}
                     <h2 class="hero-carousel__heading hero-carousel__heading--{{ section.settings.heading_size }}" style="font-size: {{ block.settings.heading_font_size }}px !important; text-indent: 0 !important; padding: 0 !important; margin: 0 0 0.5em 0 !important;">{{- block.settings.heading -}}</h2>

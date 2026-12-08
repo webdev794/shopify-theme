@@ -73,6 +73,10 @@ jobs:
         run: |
           echo "Live Lighthouse report(s):"
           cat .lighthouseci/links.json 2>/dev/null || echo "No links.json found"
+          if [ -f .lighthouseci/links.json ]; then
+            echo "::notice title=Lighthouse report::$(tr -d '
+' < .lighthouseci/links.json)"
+          fi
 
       - name: Print Lighthouse scores
         run: |
@@ -85,6 +89,8 @@ jobs:
                 console.log('Accessibility:', Math.round(r.categories.accessibility.score * 100));
                 console.log('Best Practices:', Math.round(r.categories['best-practices'].score * 100));
                 console.log('SEO:', Math.round(r.categories.seo.score * 100));
+                const c = r.categories, a = r.audits, s = (k) => Math.round(c[k].score * 100);
+                console.log('::notice title=Lighthouse scores::Performance ' + s('performance') + ', Accessibility ' + s('accessibility') + ', Best Practices ' + s('best-practices') + ', SEO ' + s('seo') + ' | FCP ' + a['first-contentful-paint'].displayValue + ', LCP ' + a['largest-contentful-paint'].displayValue + ', TBT ' + a['total-blocking-time'].displayValue + ', CLS ' + a['cumulative-layout-shift'].displayValue + ', SI ' + a['speed-index'].displayValue);
               }
             "
           done

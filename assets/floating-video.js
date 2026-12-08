@@ -24,52 +24,68 @@
 
     /* ---------------- Video playback ---------------- */
     /*
-     * Kept deliberately simple: the <video> has the `autoplay` attribute
-     * itself, which is reliable for muted+playsinline video in every
-     * evergreen browser without needing JS to drive it. JS here only
-     * exists as a safety net for the cases autoplay can still fail:
-     * iOS Low Power Mode, a tab that was backgrounded on load, or a
-     * user's first interaction unblocking a stalled play() promise.
+     * The video file is not requested until the page has finished loading
+     * AND the section is close to the viewport (preload="none", no
+     * `autoplay` attribute). These clips are several MB, so fetching them
+     * up front competes with the hero image and fonts.
      *
-     * We intentionally do NOT pause the video just because it scrolls
-     * near the edge of the viewport — that's what caused the earlier
-     * "stops sometimes" behavior. Small/short looping clips like this
-     * are cheap enough to just keep running, matching how most sites
-     * that use these decorative videos (e.g. Webflow builds) treat them.
+     * Once started, the clip is only paused when it is well outside the
+     * viewport (a full screen away), never at the viewport edge, so it
+     * does not visibly stop while the shopper can see it.
      */
 
-    if (video) {
+    if (video && reducedMotion.matches) {
+      // No motion: fetch just enough to show a still first frame.
+      video.preload = 'metadata';
+    }
+
+    if (video && !reducedMotion.matches) {
+      var nearViewport = false;
+
       var tryPlay = function () {
+        if (!nearViewport || document.visibilityState !== 'visible') return;
         var playPromise = video.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch(function () {});
         }
       };
 
-      if (reducedMotion.matches) {
-        video.pause();
-        video.removeAttribute('autoplay');
-      } else {
-        tryPlay();
-
-        // Safety net: if autoplay was blocked (e.g. iOS Low Power Mode),
-        // resume on the first interaction of any kind.
-        var resumeOnce = function () {
-          if (!video.paused) return;
+      var startWatching = function () {
+        if (!('IntersectionObserver' in window)) {
+          nearViewport = true;
           tryPlay();
-        };
-        ['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(function (evt) {
-          document.addEventListener(evt, resumeOnce, { passive: true, once: true });
-        });
-
-        // Browsers can pause background-tab video; resume when the tab
-        // becomes visible again instead of leaving it frozen.
-        document.addEventListener('visibilitychange', function () {
-          if (document.visibilityState === 'visible' && video.paused) {
+          return;
+        }
+        var playObserver = new IntersectionObserver(function (entries) {
+          nearViewport = entries[0].isIntersecting;
+          if (nearViewport) {
             tryPlay();
+          } else if (!video.paused) {
+            video.pause();
           }
-        });
+        }, { rootMargin: '100% 0px 100% 0px', threshold: 0 });
+        playObserver.observe(stage || section);
+      };
+
+      if (document.readyState === 'complete') {
+        startWatching();
+      } else {
+        window.addEventListener('load', startWatching, { once: true });
       }
+
+      // Safety net: if playback was blocked (e.g. iOS Low Power Mode),
+      // resume on the first interaction of any kind.
+      ['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(function (evt) {
+        document.addEventListener(evt, function () {
+          if (video.paused) tryPlay();
+        }, { passive: true, once: true });
+      });
+
+      // Browsers can pause background-tab video; resume when the tab
+      // becomes visible again instead of leaving it frozen.
+      document.addEventListener('visibilitychange', function () {
+        if (video.paused) tryPlay();
+      });
     }
 
     /* ---------------- Parallax (mouse + scroll) ---------------- */

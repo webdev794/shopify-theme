@@ -138,10 +138,14 @@
 
     var toObserve = [];
 
-    targets.forEach(function (el) {
+    // Measure every target before changing the DOM. Measuring inside the
+    // loop below would force a full page layout after each heading is split.
+    var onScreen = targets.map(isInViewport);
+
+    targets.forEach(function (el, i) {
       if (!splitIntoWords(el)) return;
 
-      if (isInViewport(el)) {
+      if (onScreen[i]) {
         // Already on screen — show immediately (no flash of hidden words)
         el.classList.add('is-visible', 'is-done');
         return;
