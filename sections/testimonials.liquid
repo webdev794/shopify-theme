@@ -98,9 +98,10 @@
       {%- endfor -%}
     </div>
 
-    {%- if section.settings.show_view_all and section.blocks.size > 0 -%}
+    {%- comment -%} Only shown when a destination is set — without one the button led nowhere. {%- endcomment -%}
+    {%- if section.settings.show_view_all and section.settings.view_all_link != blank and section.blocks.size > 0 -%}
       <div class="testimonials__footer">
-        <a href="{{ section.settings.view_all_link | default: '#' }}" class="btn btn--secondary">
+        <a href="{{ section.settings.view_all_link }}" class="btn btn--secondary">
           {{ section.settings.view_all_text | default: 'View All Testimonials' | escape }}
         </a>
       </div>
