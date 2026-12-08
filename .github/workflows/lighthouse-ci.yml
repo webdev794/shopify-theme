@@ -47,13 +47,27 @@ jobs:
           COOKIE=$(awk -F'\t' 'NF==7 {printf "%s=%s; ", $6, $7}' cookies.txt)
           echo "cookie=$COOKIE" >> "$GITHUB_OUTPUT"
 
+      - name: Pick product and collection pages to test
+        id: pages
+        run: |
+          BASE="https://suvara-beauty.myshopify.com"
+          HANDLE=$(curl -s -b cookies.txt "$BASE/collections/all/products.json?limit=1" | jq -r '.products[0].handle // empty')
+          echo "home=$BASE/" >> "$GITHUB_OUTPUT"
+          echo "collection=$BASE/collections/all" >> "$GITHUB_OUTPUT"
+          if [ -n "$HANDLE" ]; then
+            echo "product=$BASE/products/$HANDLE" >> "$GITHUB_OUTPUT"
+          else
+            echo "product=$BASE/collections/all" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Write Lighthouse config with auth cookie
         run: |
           cat > lighthouserc.json << EOF
           {
             "ci": {
               "collect": {
-                "url": ["https://suvara-beauty.myshopify.com/"],
+                "url": ["${{ steps.pages.outputs.home }}", "${{ steps.pages.outputs.product }}", "${{ steps.pages.outputs.collection }}"],
+                "numberOfRuns": 3,
                 "settings": {
                   "extraHeaders": "{\"Cookie\": \"${{ steps.auth.outputs.cookie }}\"}"
                 }
@@ -69,36 +83,39 @@ jobs:
           uploadArtifacts: true
           temporaryPublicStorage: true
 
-      - name: Show live report link
+      - name: Report Lighthouse scores
         run: |
-          echo "Live Lighthouse report(s):"
-          cat .lighthouseci/links.json 2>/dev/null || echo "No links.json found"
-          if [ -f .lighthouseci/links.json ]; then
-            echo "::notice title=Lighthouse report::$(jq -c . .lighthouseci/links.json)"
-          fi
-
-      - name: Print Lighthouse scores
-        run: |
-          for report in .lighthouseci/*.json; do
-            echo "=== $report ==="
-            node -e "
-              const r = require('./' + '$report');
-              if (r.categories) {
-                console.log('Performance:', Math.round(r.categories.performance.score * 100));
-                console.log('Accessibility:', Math.round(r.categories.accessibility.score * 100));
-                console.log('Best Practices:', Math.round(r.categories['best-practices'].score * 100));
-                console.log('SEO:', Math.round(r.categories.seo.score * 100));
-                const c = r.categories, a = r.audits, s = (k) => Math.round(c[k].score * 100);
-                const short = (u) => String(u).replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '').slice(-60);
-                const items = (k) => ((a[k] || {}).details || {}).items || [];
-                console.log('::notice title=Main thread::' + items('mainthread-work-breakdown').map((i) => i.groupLabel + ' ' + Math.round(i.duration) + 'ms').join(', '));
-                console.log('::notice title=Script CPU::' + items('bootup-time').slice(0, 12).map((i) => short(i.url) + ' ' + Math.round(i.total) + 'ms').join(' | '));
-                console.log('::notice title=Long tasks::' + items('long-tasks').slice(0, 14).map((i) => short(i.url) + ' ' + Math.round(i.duration) + 'ms@' + Math.round(i.startTime)).join(' | '));
-                console.log('::notice title=Blocking resources::' + items('render-blocking-resources').map((i) => short(i.url) + ' ' + Math.round(i.wastedMs) + 'ms').join(' | '));
-                console.log('::notice title=LCP element::' + JSON.stringify(items('largest-contentful-paint-element').map((i) => i.items ? i.items.map((x) => x.node ? x.node.snippet.slice(0, 160) : (x.phase + ' ' + Math.round(x.timing))) : i)).slice(0, 600));
-                console.log('::notice title=Animations::' + items('non-composited-animations').map((i) => (i.node ? i.node.snippet.slice(0, 110) : '?') + ' => ' + ((i.subItems || {}).items || []).map((x) => (x.animation || '') + ':' + (x.failureReason || '')).join(';')).join(' | ').slice(0, 3000));
-                console.log('::notice title=Shifts and DOM::' + items('dom-size').map((i) => i.statistic + ' ' + (i.value && i.value.value !== undefined ? i.value.value : i.value)).join(', ') + ' || unused-css ' + items('unused-css-rules').map((i) => short(i.url) + ' ' + Math.round(i.wastedBytes / 1024) + 'KiB').join(' | '));
-                console.log('::notice title=Lighthouse scores::Performance ' + s('performance') + ', Accessibility ' + s('accessibility') + ', Best Practices ' + s('best-practices') + ', SEO ' + s('seo') + ' | FCP ' + a['first-contentful-paint'].displayValue + ', LCP ' + a['largest-contentful-paint'].displayValue + ', TBT ' + a['total-blocking-time'].displayValue + ', CLS ' + a['cumulative-layout-shift'].displayValue + ', SI ' + a['speed-index'].displayValue);
-              }
-            "
-          done
+          cat > report.js << 'EOF'
+          const fs = require('fs');
+          const dir = '.lighthouseci';
+          const runs = fs.readdirSync(dir).filter((f) => /^lhr-.*\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(dir + '/' + f, 'utf8'))).filter((r) => r.categories);
+          const pct = (r, k) => Math.round(r.categories[k].score * 100);
+          const path = (u) => String(u).replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '') || '/';
+          const short = (u) => path(u).slice(-55);
+          const byUrl = {};
+          runs.forEach((r) => { (byUrl[path(r.requestedUrl || r.finalUrl)] = byUrl[path(r.requestedUrl || r.finalUrl)] || []).push(r); });
+          const medians = [];
+          let homeRun = null;
+          Object.keys(byUrl).forEach((u) => {
+            const list = byUrl[u].sort((x, y) => pct(x, 'performance') - pct(y, 'performance'));
+            const m = list[Math.floor(list.length / 2)];
+            if (u === '/') homeRun = m;
+            medians.push({ u, perf: pct(m, 'performance'), a11y: pct(m, 'accessibility') });
+            const a = m.audits;
+            console.log('::notice title=Page ' + u + '::Performance ' + pct(m, 'performance') + ' (runs: ' + list.map((r) => pct(r, 'performance')).join(', ') + '), Accessibility ' + pct(m, 'accessibility') + ', Best Practices ' + pct(m, 'best-practices') + ', SEO ' + pct(m, 'seo') + ' | FCP ' + a['first-contentful-paint'].displayValue + ', LCP ' + a['largest-contentful-paint'].displayValue + ', TBT ' + a['total-blocking-time'].displayValue + ', CLS ' + a['cumulative-layout-shift'].displayValue + ', SI ' + a['speed-index'].displayValue);
+          });
+          const avg = (k) => Math.round(medians.reduce((t, m) => t + m[k], 0) / (medians.length || 1));
+          console.log('::notice title=Average across pages::Performance ' + avg('perf') + ' (Theme Store minimum 60), Accessibility ' + avg('a11y') + ' (minimum 90)');
+          if (homeRun) {
+            const a = homeRun.audits;
+            const items = (k) => ((a[k] || {}).details || {}).items || [];
+            console.log('::notice title=Home main thread::' + items('mainthread-work-breakdown').map((i) => i.groupLabel + ' ' + Math.round(i.duration) + 'ms').join(', '));
+            console.log('::notice title=Home script CPU::' + items('bootup-time').slice(0, 12).map((i) => short(i.url) + ' ' + Math.round(i.total) + 'ms').join(' | '));
+            console.log('::notice title=Home long tasks::' + items('long-tasks').slice(0, 14).map((i) => short(i.url) + ' ' + Math.round(i.duration) + 'ms@' + Math.round(i.startTime)).join(' | '));
+            console.log('::notice title=Home LCP::' + JSON.stringify(items('largest-contentful-paint-element').map((i) => i.items ? i.items.map((x) => x.node ? x.node.snippet.slice(0, 120) : (x.phase + ' ' + Math.round(x.timing))) : i)).slice(0, 500));
+            console.log('::notice title=Home animations::' + items('non-composited-animations').map((i) => (i.node ? i.node.snippet.slice(0, 90) : '?') + ' => ' + ((i.subItems || {}).items || []).map((x) => (x.animation || '') + ':' + (x.failureReason || '')).join(';')).join(' | ').slice(0, 1500));
+          }
+          EOF
+          node report.js
+          echo "Report links:"
+          cat .lighthouseci/links.json 2>/dev/null || true
